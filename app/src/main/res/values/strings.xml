@@ -1,3 +1,43 @@
 <resources>
     <string name="app_name">Essais &amp; Abonnements</string>
+    <string name="tab_abonnements">Mes abonnements</string>
+    <string name="tab_stats">Statistiques</string>
+    <string name="tab_archives">Archives</string>
+
+    <string name="action_ajouter">Ajouter un abonnement</string>
+    <string name="action_enregistrer">Enregistrer</string>
+    <string name="action_annuler">Annuler</string>
+    <string name="action_archiver">Archiver</string>
+    <string name="action_supprimer">Supprimer</string>
+
+    <string name="label_nom">Nom du service</string>
+    <string name="label_prix">Prix (€)</string>
+    <string name="label_periodicite">Périodicité</string>
+    <string name="label_categorie">Catégorie</string>
+    <string name="label_prochain_prelevement">Prochain prélèvement</string>
+    <string name="label_essai_gratuit">Période d\'essai gratuit</string>
+    <string name="label_lien_resiliation">Lien de résiliation</string>
+    <string name="label_note">Note / Mémo</string>
+
+    <string name="periodicite_hebdo">Hebdomadaire</string>
+    <string name="periodicite_mensuel">Mensuel</string>
+    <string name="periodicite_annuel">Annuel</string>
+
+    <string name="cat_divertissement">Divertissement</string>
+    <string name="cat_sport">Sport</string>
+    <string name="cat_shopping">Shopping</string>
+    <string name="cat_cloud">Cloud / Productivité</string>
+    <string name="cat_autre">Autre</string>
+
+    <string name="empty_liste">Aucun abonnement enregistré pour le moment.</string>
+    <string name="empty_archives">Aucun abonnement archivé.</string>
+    <string name="loading">Chargement des données...</string>
+    <string name="error_generic">Une erreur est survenue lors du chargement.</string>
+
+    <string name="stat_total_mensuel">Total estimé par mois</string>
+    <string name="stat_total_annuel">Total estimé par an</string>
+    <string name="stat_economies">Économies réalisées (Archivés)</string>
+    <string name="stat_repartition">Répartition par catégorie</string>
+
+    <string name="badge_essai">ESSAI GRATUIT</string>
 </resources>

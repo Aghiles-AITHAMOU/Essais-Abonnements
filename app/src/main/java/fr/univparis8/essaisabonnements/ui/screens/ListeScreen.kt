@@ -22,7 +22,7 @@ fun ListeScreen(viewModel: AbonnementViewModel){
                 verticalArrangement = Arrangement.SpaceBetween
             ){
                 Text(text = abonnement.nom)
-                Text(text = abonnement.price)
+                Text(text = "${abonnement.price}€")
             }
         }
     }

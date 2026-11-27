@@ -19,5 +19,7 @@ class AbonnementViewModel : ViewModel(){
         )
     )
 
+
+
 }
 
