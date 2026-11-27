@@ -1,5 +1,8 @@
 package fr.univparis8.essaisabonnements.ui.liste
 
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +16,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Archive
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -21,11 +25,13 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,8 +45,8 @@ import java.util.Locale
 @Composable
 fun ListeScreen(
     uiState: ListeUiState,
+    onModifierAbonnement: (Long) -> Unit,
     onArchiver: (Long) -> Unit,
-    onSupprimer: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -48,16 +54,7 @@ fun ListeScreen(
         contentAlignment = Alignment.Center
     ) {
         when (uiState) {
-            is ListeUiState.Loading -> {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = stringResource(R.string.loading),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            }
+            is ListeUiState.Loading -> CircularProgressIndicator()
 
             is ListeUiState.Empty -> {
                 Text(
@@ -82,14 +79,27 @@ fun ListeScreen(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    item {
+                        SummaryCard(
+                            totalMensuel = uiState.totalMensuel,
+                            totalAnnuel = uiState.totalAnnuel
+                        )
+                    }
+
+                    if (uiState.essaisProches.isNotEmpty()) {
+                        item {
+                            AlerteEssaiBanner(essaisProches = uiState.essaisProches)
+                        }
+                    }
+
                     items(
                         items = uiState.abonnements,
                         key = { abonnement -> abonnement.id }
                     ) { abonnement ->
                         AbonnementItemCard(
                             abonnement = abonnement,
-                            onArchiver = { onArchiver(abonnement.id) },
-                            onSupprimer = { onSupprimer(abonnement.id) }
+                            onClick = { onModifierAbonnement(abonnement.id) },
+                            onArchiver = { onArchiver(abonnement.id) }
                         )
                     }
                 }
@@ -99,17 +109,94 @@ fun ListeScreen(
 }
 
 @Composable
-fun AbonnementItemCard(
-    abonnement: Abonnement,
-    onArchiver: () -> Unit,
-    onSupprimer: () -> Unit,
+fun SummaryCard(
+    totalMensuel: Double,
+    totalAnnuel: Double,
     modifier: Modifier = Modifier
 ) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.stat_total_mensuel),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            Text(
+                text = "${String.format(Locale.getDefault(), "%.2f", totalMensuel)} €",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "${stringResource(R.string.stat_total_annuel)} : ${String.format(Locale.getDefault(), "%.2f", totalAnnuel)} €",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+            )
+        }
+    }
+}
+
+@Composable
+fun AlerteEssaiBanner(
+    essaisProches: List<Abonnement>,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Warning,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onErrorContainer
+            )
+            Column {
+                Text(
+                    text = stringResource(R.string.alerte_essai_titre),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
+                Text(
+                    text = stringResource(R.string.alerte_essai_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun AbonnementItemCard(
+    abonnement: Abonnement,
+    onClick: () -> Unit,
+    onArchiver: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
     val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
     val dateText = dateFormat.format(Date(abonnement.prochainPrelevement))
 
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
@@ -175,8 +262,28 @@ fun AbonnementItemCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                val url = abonnement.lienResiliation
+                if (!url.isNullAndBlank()) {
+                    OutlinedButton(
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url.formatUrl()))
+                            context.startActivity(intent)
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.OpenInNew,
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 4.dp)
+                        )
+                        Text(stringResource(R.string.action_resilier))
+                    }
+                } else {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+
                 IconButton(onClick = onArchiver) {
                     Icon(
                         imageVector = Icons.Default.Archive,
@@ -184,15 +291,18 @@ fun AbonnementItemCard(
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
-                IconButton(onClick = onSupprimer) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = stringResource(R.string.action_supprimer),
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                }
             }
         }
+    }
+}
+
+private fun String?.isNullAndBlank(): Boolean = this.isNullOrEmpty() || this.isBlank()
+
+private fun String.formatUrl(): String {
+    return if (!startsWith("http://") && !startsWith("https://")) {
+        "https://$this"
+    } else {
+        this
     }
 }
 
@@ -211,21 +321,16 @@ fun ListeScreenContentPreview() {
                             periodicite = "MENSUEL",
                             categorie = "DIVERTISSEMENT",
                             prochainPrelevement = System.currentTimeMillis() + 864000000L,
-                            estEssaiGratuit = true
-                        ),
-                        Abonnement(
-                            id = 2,
-                            nom = "Spotify",
-                            prix = 9.99,
-                            periodicite = "MENSUEL",
-                            categorie = "DIVERTISSEMENT",
-                            prochainPrelevement = System.currentTimeMillis() + 1264000000L,
-                            estEssaiGratuit = false
+                            estEssaiGratuit = true,
+                            lienResiliation = "https://netflix.com/account"
                         )
-                    )
+                    ),
+                    totalMensuel = 13.49,
+                    totalAnnuel = 161.88,
+                    essaisProches = emptyList()
                 ),
-                onArchiver = {},
-                onSupprimer = {}
+                onModifierAbonnement = {},
+                onArchiver = {}
             )
         }
     }
@@ -238,8 +343,8 @@ fun ListeScreenEmptyPreview() {
         Surface {
             ListeScreen(
                 uiState = ListeUiState.Empty,
-                onArchiver = {},
-                onSupprimer = {}
+                onModifierAbonnement = {},
+                onArchiver = {}
             )
         }
     }

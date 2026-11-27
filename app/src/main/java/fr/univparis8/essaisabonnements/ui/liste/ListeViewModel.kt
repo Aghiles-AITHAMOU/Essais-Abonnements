@@ -2,6 +2,7 @@ package fr.univparis8.essaisabonnements.ui.liste
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fr.univparis8.essaisabonnements.data.Abonnement
 import fr.univparis8.essaisabonnements.data.AbonnementsRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +20,33 @@ class ListeViewModel(
             if (list.isEmpty()) {
                 ListeUiState.Empty
             } else {
-                ListeUiState.Content(list)
+                val maintenant = System.currentTimeMillis()
+                val deuxJoursEnMs = 2L * 24 * 60 * 60 * 1000
+
+                var mensuel = 0.0
+                var annuel = 0.0
+
+                list.forEach { ab ->
+                    val coutM = when (ab.periodicite) {
+                        "HEBDO" -> ab.prix * 4.33
+                        "MENSUEL" -> ab.prix
+                        "ANNUEL" -> ab.prix / 12.0
+                        else -> ab.prix
+                    }
+                    mensuel += coutM
+                    annuel += coutM * 12.0
+                }
+
+                val essaisProches = list.filter { ab ->
+                    ab.estEssaiGratuit && (ab.prochainPrelevement - maintenant) in 0..deuxJoursEnMs
+                }
+
+                ListeUiState.Content(
+                    abonnements = list,
+                    totalMensuel = mensuel,
+                    totalAnnuel = annuel,
+                    essaisProches = essaisProches
+                )
             }
         }
         .catch { e ->
@@ -34,12 +61,6 @@ class ListeViewModel(
     fun archiverAbonnement(id: Long) {
         viewModelScope.launch {
             repository.archiver(id)
-        }
-    }
-
-    fun supprimerAbonnement(id: Long) {
-        viewModelScope.launch {
-            repository.supprimer(id)
         }
     }
 }

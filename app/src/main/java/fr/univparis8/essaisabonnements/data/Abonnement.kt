@@ -5,8 +5,8 @@ data class Abonnement(
     val nom: String,
     val prix: Double,
     val devise: String = "EUR",
-    val periodicite: String, // "HEBDO", "MENSUEL", "ANNUEL"
-    val categorie: String,   // "DIVERTISSEMENT", "SPORT", "SHOPPING", "CLOUD", "AUTRE"
+    val periodicite: Periodicite = Periodicite.MENSUEL,
+    val categorie: Categorie = Categorie.AUTRE,   // "DIVERTISSEMENT", "SPORT", "SHOPPING", "CLOUD", "AUTRE"
     val prochainPrelevement: Long,
     val estEssaiGratuit: Boolean = false,
     val lienResiliation: String? = null,

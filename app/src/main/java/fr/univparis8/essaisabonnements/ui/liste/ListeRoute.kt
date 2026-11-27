@@ -8,14 +8,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun ListeRoute(
     viewModel: ListeViewModel,
+    onModifierAbonnement: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     ListeScreen(
         uiState = uiState,
-        onArchiver = { id -> viewModel.archiverAbonnement(id) },
-        onSupprimer = { id -> viewModel.supprimerAbonnement(id) },
+        onModifierAbonnement = onModifierAbonnement,
+        onArchiver = viewModel::archiverAbonnement,
         modifier = modifier
     )
 }
