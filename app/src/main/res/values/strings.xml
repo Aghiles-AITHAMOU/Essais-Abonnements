@@ -5,10 +5,12 @@
     <string name="tab_archives">Archives</string>
 
     <string name="action_ajouter">Ajouter un abonnement</string>
+    <string name="action_modifier">Modifier l\'abonnement</string>
     <string name="action_enregistrer">Enregistrer</string>
     <string name="action_annuler">Annuler</string>
     <string name="action_archiver">Archiver</string>
     <string name="action_supprimer">Supprimer</string>
+    <string name="action_resilier">Lien de résiliation</string>
 
     <string name="label_nom">Nom du service</string>
     <string name="label_prix">Prix (€)</string>
@@ -31,7 +33,7 @@
 
     <string name="empty_liste">Aucun abonnement enregistré pour le moment.</string>
     <string name="empty_archives">Aucun abonnement archivé.</string>
-    <string name="loading">Chargement des données...</string>
+    <string name="loading">Chargement des données…</string>
     <string name="error_generic">Une erreur est survenue lors du chargement.</string>
 
     <string name="stat_total_mensuel">Total estimé par mois</string>
@@ -40,4 +42,6 @@
     <string name="stat_repartition">Répartition par catégorie</string>
 
     <string name="badge_essai">ESSAI GRATUIT</string>
+    <string name="alerte_essai_titre">Attention : Fin d\'essai imminent !</string>
+    <string name="alerte_essai_desc">Un ou plusieurs essais gratuits expirent dans moins de 2 jours.</string>
 </resources>

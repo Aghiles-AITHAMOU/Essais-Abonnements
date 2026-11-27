@@ -2,7 +2,6 @@ package fr.univparis8.essaisabonnements.ui.stats
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import fr.univparis8.essaisabonnements.data.Abonnement
 import fr.univparis8.essaisabonnements.data.AbonnementsRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
