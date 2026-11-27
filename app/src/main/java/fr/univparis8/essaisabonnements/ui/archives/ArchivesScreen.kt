@@ -22,14 +22,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.univparis8.essaisabonnements.R
 import fr.univparis8.essaisabonnements.data.Abonnement
 import java.util.Locale
@@ -118,20 +116,6 @@ fun ArchiveItemCard(
             }
         }
     }
-}
-
-@Composable
-fun ArchivesRoute(
-    viewModel: ArchivesViewModel,
-    modifier: Modifier = Modifier
-) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    ArchivesScreen(
-        uiState = uiState,
-        onSupprimer = viewModel::supprimerDefinitivement,
-        modifier = modifier
-    )
 }
 
 @Preview(showBackground = true)
