@@ -30,6 +30,10 @@ class RoomAbonnementsRepository(
         dao.supprimer(id)
     }
 
+    override suspend fun obtenirMontantEuro(abonnement: Abonnement): Double {
+        return abonnement.prix
+    }
+
     private fun AbonnementEntity.versAbonnement() = Abonnement(
         id = id,
         nom = nom,
