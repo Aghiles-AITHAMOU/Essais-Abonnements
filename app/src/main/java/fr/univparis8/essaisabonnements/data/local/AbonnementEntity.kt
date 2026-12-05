@@ -2,8 +2,6 @@ package fr.univparis8.essaisabonnements.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import fr.univparis8.essaisabonnements.data.Categorie
-import fr.univparis8.essaisabonnements.data.Periodicite
 
 @Entity(tableName = "abonnements")
 data class AbonnementEntity(
@@ -12,8 +10,8 @@ data class AbonnementEntity(
     val nom: String,
     val prix: Double,
     val devise: String,
-    val periodicite: Periodicite,
-    val categorie: Categorie,
+    val periodicite: String,
+    val categorie: String,
     val prochainPrelevement: Long,
     val estEssaiGratuit: Boolean,
     val lienResiliation: String?,

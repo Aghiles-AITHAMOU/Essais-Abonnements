@@ -44,4 +44,10 @@
     <string name="badge_essai">ESSAI GRATUIT</string>
     <string name="alerte_essai_titre">Attention : Fin d\'essai imminent !</string>
     <string name="alerte_essai_desc">Un ou plusieurs essais gratuits expirent dans moins de 2 jours.</string>
+
+    <string name="notif_canal_nom">Rappels d\'abonnements</string>
+    <string name="notif_canal_desc">Alertes avant fin d\'essai gratuit ou prélèvement</string>
+    <string name="notif_essai_titre">Fin d\'essai imminent : %1$s</string>
+    <string name="notif_essai_texte">Votre essai gratuit se termine dans %1$d jour(s).</string>
+    <string name="notif_permission_refusee">Notifications désactivées : les alertes de fin d\'essai ne s\'afficheront pas.</string>
 </resources>
