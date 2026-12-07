@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.univparis8.essaisabonnements.R
 import fr.univparis8.essaisabonnements.data.Abonnement
-import java.util.Locale
+import fr.univparis8.essaisabonnements.ui.utils.formatPrix
 
 @Composable
 fun ArchivesScreen(
@@ -103,7 +103,7 @@ fun ArchiveItemCard(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "${abonnement.categorie} • ${String.format(Locale.getDefault(), "%.2f", abonnement.prix)} ${abonnement.devise}",
+                    text = "${abonnement.categorie} • ${formatPrix(abonnement.prix)} ${abonnement.devise}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                 )

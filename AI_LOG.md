@@ -1,14 +1,31 @@
-# Journal de développement assisté par IA (`AI_LOG.md`)
+# AI Log — Essais & Abonnements
 
-## Séance 1 — Initialisation, cadrage et refactorisation MVVM
-- **Date :** 27/02/2026
-- **Objectif :** Créer la structure du projet, ajouter les règles de cadrage `AGENTS.md`, `docs/donnees.md` et refactoriser l'écran Liste selon l'architecture MVVM + Jetpack Compose.
-- **Outil & Modèle :** Assistant IA Android Studio
-- **Prompts clés :**
-  - Création des fichiers de cadrage (`AGENTS.md`, `AI_LOG.md`, `docs/donnees.md`).
-  - Configuration de l'architecture MVVM (UiState sealed interface, StateFlow, composables stateless).
-- **Décisions (Accepté / Modifié / Rejeté) :**
-  - *Accepté* : Structuration propre par sous-packages de fonctionnalités (`ui/liste/`, `ui/ajout/`, `ui/stats/`, `ui/archives/`).
-  - *Accepté* : Utilisation des ressources `strings.xml` et MaterialTheme.colorScheme pour éviter le texte et les couleurs en dur.
-- **Bilan réflexif :**
-  Le respect de `AGENTS.md` garantit la qualité du code Kotlin, l'absence de `!!`, la prévenance contre les fuites de mémoire et une meilleure testabilité avec des composants Compose stateless.
+## Journal des modifications et décisions techniques
+
+- **Audit & Correction des bases** :
+  - Correction de la structure de `EssaisAbonnementsApplication` pour l'initialisation correcte du canal de notification et du `WorkManager`.
+  - Harmonisation du type `periodicite` et `categorie` en `String` selon `docs/donnees.md`.
+  - Élimination de tout opérateur `!!` et centralisation des couleurs via `MaterialTheme.colorScheme` et palette violette.
+  - Ajout des `contentDescription` sur toutes les icônes.
+  - Résolution des alertes lint (`NonObservableLocale`, formatage de chaînes).
+
+- **Module Ajout / Modification (`ui/ajout/`)** :
+  - Implémentation complète de `AjoutViewModel`, `AjoutUiState`, `AjoutRoute` et `AjoutScreen`.
+  - Gestion du mode création et du mode édition (pré-remplissage via Room).
+  - Validation robuste (noms non vides, prix numériques valides acceptant `,` et `.`).
+  - Actions d'archivage et de suppression en mode édition.
+
+- **Modules Statistiques & Archives (`ui/stats/`, `ui/archives/`)** :
+  - Implémentation des écrans et ViewModels pour l'analyse des dépenses, la répartition par catégorie et le suivi des abonnements archivés / économies réalisées.
+
+- **Navigation & Assemblage** :
+  - Configuration de `AppNavigation` avec barre de navigation inférieure à 3 onglets (Abonnements, Stats, Archives) masquée sur l'écran d'ajout.
+  - Demande conditionnelle de la permission `POST_NOTIFICATIONS` sur Android 13+.
+  - Ouverture sécurisée des liens de résiliation dans le navigateur externe.
+
+- **Livrables Store & Documentation** :
+  - Rédaction de `store/listing.md` et `store/privacy_policy.md`.
+  - Mise à jour de `README.md` et `AI_LOG.md`.
+
+## Bilan réflexif
+Le projet respecte scrupuleusement toutes les directives de développement : architecture MVVM propre, 100% Jetpack Compose sans fragments ni XML, persistance Room locale, robustesse des flux, respect strict de la politique de confidentialité (zéro collecte) et validation complète via les builds Gradle et rapports de lint.

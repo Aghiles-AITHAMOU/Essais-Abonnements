@@ -1,5 +1,6 @@
 package fr.univparis8.essaisabonnements.ui.ajout
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.univparis8.essaisabonnements.data.Abonnement
@@ -7,15 +8,42 @@ import fr.univparis8.essaisabonnements.data.AbonnementsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class AjoutViewModel(
-    private val repository: AbonnementsRepository
+    private val repository: AbonnementsRepository,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AjoutUiState())
+    private val abonnementId: Long? = savedStateHandle.get<Long>("abonnementId")
+
+    private val _uiState = MutableStateFlow(AjoutUiState(abonnementId = abonnementId))
     val uiState: StateFlow<AjoutUiState> = _uiState.asStateFlow()
+
+    init {
+        if (abonnementId != null && abonnementId > 0L) {
+            viewModelScope.launch {
+                val ab = repository.observerParId(abonnementId).first()
+                if (ab != null) {
+                    _uiState.update {
+                        it.copy(
+                            nom = ab.nom,
+                            prix = ab.prix.toString(),
+                            periodicite = ab.periodicite,
+                            categorie = ab.categorie,
+                            prochainPrelevement = ab.prochainPrelevement,
+                            estEssaiGratuit = ab.estEssaiGratuit,
+                            lienResiliation = ab.lienResiliation ?: "",
+                            noteLibre = ab.noteLibre ?: "",
+                            estValide = true
+                        )
+                    }
+                }
+            }
+        }
+    }
 
     fun updateNom(nom: String) {
         _uiState.update { current ->
@@ -24,8 +52,9 @@ class AjoutViewModel(
     }
 
     fun updatePrix(prix: String) {
+        val normalizedPrix = prix.replace(',', '.')
         _uiState.update { current ->
-            current.copy(prix = prix, estValide = valider(current.nom, prix))
+            current.copy(prix = prix, estValide = valider(current.nom, normalizedPrix))
         }
     }
 
@@ -35,6 +64,10 @@ class AjoutViewModel(
 
     fun updateCategorie(categorie: String) {
         _uiState.update { it.copy(categorie = categorie) }
+    }
+
+    fun updateProchainPrelevement(timestamp: Long) {
+        _uiState.update { it.copy(prochainPrelevement = timestamp) }
     }
 
     fun updateEssaiGratuit(estEssai: Boolean) {
@@ -50,29 +83,48 @@ class AjoutViewModel(
     }
 
     private fun valider(nom: String, prix: String): Boolean {
-        val prixVal = prix.toDoubleOrNull()
-        return nom.isNotBlank() && prixVal != null && prixVal > 0
+        val prixVal = prix.replace(',', '.').toDoubleOrNull()
+        return nom.isNotBlank() && prixVal != null && prixVal > 0.0
     }
 
     fun sauvegarder(onSuccess: () -> Unit) {
         val state = _uiState.value
-        val prixVal = state.prix.toDoubleOrNull() ?: 0.0
+        val prixVal = state.prix.replace(',', '.').toDoubleOrNull() ?: 0.0
         if (!state.estValide) return
 
         viewModelScope.launch {
-            repository.enregistrer(
-                Abonnement(
-                    nom = state.nom.trim(),
-                    prix = prixVal,
-                    periodicite = state.periodicite,
-                    categorie = state.categorie,
-                    prochainPrelevement = System.currentTimeMillis() + 30L * 24 * 60 * 60 * 1000,
-                    estEssaiGratuit = state.estEssaiGratuit,
-                    lienResiliation = state.lienResiliation.ifBlank { null },
-                    noteLibre = state.noteLibre.ifBlank { null }
-                )
+            val abonnement = Abonnement(
+                id = state.abonnementId ?: 0L,
+                nom = state.nom.trim(),
+                prix = prixVal,
+                devise = "EUR",
+                periodicite = state.periodicite,
+                categorie = state.categorie,
+                prochainPrelevement = state.prochainPrelevement,
+                estEssaiGratuit = state.estEssaiGratuit,
+                lienResiliation = state.lienResiliation.ifBlank { null },
+                noteLibre = state.noteLibre.ifBlank { null }
             )
+            repository.enregistrer(abonnement)
             onSuccess()
         }
     }
+
+    fun archiverAbonnement(onSuccess: () -> Unit) {
+        val id = stateId() ?: return
+        viewModelScope.launch {
+            repository.archiver(id, System.currentTimeMillis())
+            onSuccess()
+        }
+    }
+
+    fun supprimerAbonnement(onSuccess: () -> Unit) {
+        val id = stateId() ?: return
+        viewModelScope.launch {
+            repository.supprimer(id)
+            onSuccess()
+        }
+    }
+
+    private fun stateId(): Long? = _uiState.value.abonnementId
 }

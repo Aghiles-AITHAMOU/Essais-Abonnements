@@ -27,7 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.univparis8.essaisabonnements.R
-import java.util.Locale
+import fr.univparis8.essaisabonnements.ui.utils.formatPrix
 
 @Composable
 fun StatsScreen(
@@ -68,7 +68,7 @@ fun StatsScreen(
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 Text(
-                    text = "${String.format(Locale.getDefault(), "%.2f", uiState.totalMensuel)} €",
+                    text = "${formatPrix(uiState.totalMensuel)} €",
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -77,7 +77,7 @@ fun StatsScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "${stringResource(R.string.stat_total_annuel)} : ${String.format(Locale.getDefault(), "%.2f", uiState.totalAnnuel)} €",
+                    text = "${stringResource(R.string.stat_total_annuel)} : ${formatPrix(uiState.totalAnnuel)} €",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                 )
@@ -96,7 +96,7 @@ fun StatsScreen(
                         color = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                     Text(
-                        text = "${String.format(Locale.getDefault(), "%.2f", uiState.totalEconomies)} € / an",
+                        text = "${formatPrix(uiState.totalEconomies)} € / an",
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onTertiaryContainer
@@ -131,7 +131,7 @@ fun StatsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "${String.format(Locale.getDefault(), "%.2f", montant)} €",
+                            text = "${formatPrix(montant)} €",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant

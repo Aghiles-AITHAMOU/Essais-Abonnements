@@ -58,6 +58,8 @@ dependencies {
 
     // WorkManager (rappels en arrière-plan)
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+    // Navigation Compose
+    implementation("androidx.navigation:navigation-compose:2.8.5")
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

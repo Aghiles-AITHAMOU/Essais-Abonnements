@@ -11,6 +11,9 @@
     <string name="action_archiver">Archiver</string>
     <string name="action_supprimer">Supprimer</string>
     <string name="action_resilier">Lien de résiliation</string>
+    <string name="action_retour">Retour</string>
+    <string name="title_modifier">Modifier l\'abonnement</string>
+    <string name="title_ajouter">Ajouter un abonnement</string>
 
     <string name="label_nom">Nom du service</string>
     <string name="label_prix">Prix (€)</string>

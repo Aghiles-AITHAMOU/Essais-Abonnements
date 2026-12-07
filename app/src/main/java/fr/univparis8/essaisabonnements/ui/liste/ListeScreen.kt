@@ -62,43 +62,8 @@ import fr.univparis8.essaisabonnements.EssaisAbonnementsApplication
 import fr.univparis8.essaisabonnements.R
 import fr.univparis8.essaisabonnements.data.Abonnement
 import fr.univparis8.essaisabonnements.data.AbonnementsRepository
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-
-class ListeViewModelFactory(
-    private val repository: AbonnementsRepository
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(ListeViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return ListeViewModel(repository) as T
-        }
-        throw IllegalArgumentException("Classe ViewModel inconnue : ${modelClass.name}")
-    }
-}
-
-@Composable
-fun ListeRoute(
-    onAjouterClick: () -> Unit,
-    onAbonnementClick: (Long) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-    val app = context.applicationContext as EssaisAbonnementsApplication
-    val viewModel: ListeViewModel = viewModel(
-        factory = ListeViewModelFactory(app.container.abonnementsRepository)
-    )
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    ListeScreen(
-        uiState = uiState,
-        onAjouterClick = onAjouterClick,
-        onModifierAbonnement = onAbonnementClick,
-        onArchiver = { id -> viewModel.archiverAbonnement(id) },
-        modifier = modifier
-    )
-}
+import fr.univparis8.essaisabonnements.ui.utils.formatDate
+import fr.univparis8.essaisabonnements.ui.utils.formatPrix
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -240,13 +205,13 @@ fun SummaryCard(
     ) {
         Column {
             Text(
-                text = stringResource(R.string.stat_total_mensuel).uppercase(Locale.getDefault()),
+                text = stringResource(R.string.stat_total_mensuel).uppercase(),
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White.copy(alpha = 0.8f)
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "${String.format(Locale.getDefault(), "%.2f", totalMensuel)} €",
+                text = "${formatPrix(totalMensuel)} €",
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color.White
@@ -257,7 +222,7 @@ fun SummaryCard(
                 color = Color.Black.copy(alpha = 0.25f)
             ) {
                 Text(
-                    text = "${stringResource(R.string.stat_total_annuel)} : ${String.format(Locale.getDefault(), "%.2f", totalAnnuel)} €",
+                    text = "${stringResource(R.string.stat_total_annuel)} : ${formatPrix(totalAnnuel)} €",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     color = Color.White.copy(alpha = 0.9f),
@@ -316,8 +281,7 @@ fun AbonnementItemCard(
 ) {
     val context = LocalContext.current
     val dateText = remember(abonnement.prochainPrelevement) {
-        SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-            .format(Date(abonnement.prochainPrelevement))
+        formatDate(abonnement.prochainPrelevement)
     }
 
     val libellePeriodicite = when (abonnement.periodicite) {
@@ -357,7 +321,7 @@ fun AbonnementItemCard(
                 )
 
                 Text(
-                    text = "${String.format(Locale.getDefault(), "%.2f", abonnement.prix)} ${abonnement.devise}",
+                    text = "${formatPrix(abonnement.prix)} ${abonnement.devise}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.primary
