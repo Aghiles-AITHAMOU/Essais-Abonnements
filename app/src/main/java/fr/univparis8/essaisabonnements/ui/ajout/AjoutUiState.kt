@@ -4,6 +4,7 @@ data class AjoutUiState(
     val abonnementId: Long? = null,
     val nom: String = "",
     val prix: String = "",
+    val devise: String = "EUR",
     val periodicite: String = "MENSUEL",
     val categorie: String = "DIVERTISSEMENT",
     val prochainPrelevement: Long = System.currentTimeMillis() + 30L * 24 * 60 * 60 * 1000,

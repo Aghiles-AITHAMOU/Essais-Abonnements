@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.univparis8.essaisabonnements.R
 import fr.univparis8.essaisabonnements.data.Abonnement
+import fr.univparis8.essaisabonnements.ui.components.EmptyStateView
+import fr.univparis8.essaisabonnements.ui.theme.EssaisAbonnementsTheme
 import fr.univparis8.essaisabonnements.ui.utils.formatPrix
 
 @Composable
@@ -47,11 +49,7 @@ fun ArchivesScreen(
         when (uiState) {
             is ArchivesUiState.Loading -> CircularProgressIndicator()
             is ArchivesUiState.Empty -> {
-                Text(
-                    text = stringResource(R.string.empty_archives),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                EmptyStateView(message = stringResource(R.string.empty_archives))
             }
 
             is ArchivesUiState.Content -> {
@@ -120,24 +118,10 @@ fun ArchiveItemCard(
     }
 }
 
-@Composable
-fun ArchivesRoute(
-    viewModel: ArchivesViewModel,
-    modifier: Modifier = Modifier
-) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    ArchivesScreen(
-        uiState = uiState,
-        onSupprimer = viewModel::supprimerDefinitivement,
-        modifier = modifier
-    )
-}
-
 @Preview(showBackground = true)
 @Composable
 fun ArchivesScreenPreview() {
-    MaterialTheme {
+    EssaisAbonnementsTheme {
         Surface {
             ArchivesScreen(
                 uiState = ArchivesUiState.Content(

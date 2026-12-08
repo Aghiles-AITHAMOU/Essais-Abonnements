@@ -57,12 +57,14 @@ class StatsViewModel(
             economies += coutMensuel * 12.0
         }
 
+        val estVide = actifs.isEmpty() && archives.isEmpty() || (mensuel == 0.0 && annuel == 0.0 && economies == 0.0 && actifs.all { it.estEssaiGratuit })
+
         return StatsUiState(
             totalMensuel = mensuel,
             totalAnnuel = annuel,
             totalEconomies = economies,
             repartitionCategorie = mapCat,
-            estVide = false
+            estVide = estVide
         )
     }
 }

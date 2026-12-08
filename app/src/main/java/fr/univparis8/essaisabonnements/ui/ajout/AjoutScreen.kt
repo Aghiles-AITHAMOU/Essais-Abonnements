@@ -37,7 +37,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.univparis8.essaisabonnements.R
+import fr.univparis8.essaisabonnements.ui.theme.EssaisAbonnementsTheme
 import fr.univparis8.essaisabonnements.ui.utils.formatDate
+import fr.univparis8.essaisabonnements.ui.utils.formatPrix
 import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,6 +48,8 @@ fun AjoutScreen(
     uiState: AjoutUiState,
     onNomChange: (String) -> Unit,
     onPrixChange: (String) -> Unit,
+    onDeviseChange: (String) -> Unit,
+    estimatedEur: Double?,
     onPeriodiciteChange: (String) -> Unit,
     onCategorieChange: (String) -> Unit,
     onEssaiGratuitChange: (Boolean) -> Unit,
@@ -104,8 +108,43 @@ fun AjoutScreen(
                 label = { Text(stringResource(R.string.label_prix)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                singleLine = true,
+                enabled = !uiState.estEssaiGratuit
             )
+
+            if (!uiState.estEssaiGratuit) {
+                Text(
+                    text = stringResource(R.string.label_devise),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    val devises = listOf("EUR", "USD", "GBP", "CHF", "CAD", "JPY")
+                    devises.forEach { dev ->
+                        FilterChip(
+                            selected = uiState.devise == dev,
+                            onClick = { onDeviseChange(dev) },
+                            label = {
+                                Text(
+                                    text = dev,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        )
+                    }
+                }
+
+                if (estimatedEur != null) {
+                    Text(
+                        text = stringResource(R.string.label_estimation_eur, formatPrix(estimatedEur)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
 
             Text(
                 text = stringResource(R.string.label_periodicite),
@@ -125,7 +164,13 @@ fun AjoutScreen(
                     FilterChip(
                         selected = uiState.periodicite == code,
                         onClick = { onPeriodiciteChange(code) },
-                        label = { Text(label) }
+                        label = {
+                            Text(
+                                text = label,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
                     )
                 }
             }
@@ -135,24 +180,55 @@ fun AjoutScreen(
                 style = MaterialTheme.typography.titleMedium
             )
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth()
+            val shortCategories = listOf(
+                "DIVERTISSEMENT" to stringResource(R.string.cat_divertissement),
+                "SPORT" to stringResource(R.string.cat_sport),
+                "SHOPPING" to stringResource(R.string.cat_shopping),
+                "AUTRE" to stringResource(R.string.cat_autre)
+            )
+            val cloudCategory = "CLOUD" to stringResource(R.string.cat_cloud)
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                val listCategories = listOf(
-                    "DIVERTISSEMENT" to stringResource(R.string.cat_divertissement),
-                    "SPORT" to stringResource(R.string.cat_sport),
-                    "SHOPPING" to stringResource(R.string.cat_shopping),
-                    "CLOUD" to stringResource(R.string.cat_cloud),
-                    "AUTRE" to stringResource(R.string.cat_autre)
-                )
-                listCategories.forEach { (code, label) ->
-                    FilterChip(
-                        selected = uiState.categorie == code,
-                        onClick = { onCategorieChange(code) },
-                        label = { Text(label) }
-                    )
+                shortCategories.chunked(2).forEach { rowItems ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        rowItems.forEach { (code, label) ->
+                            FilterChip(
+                                selected = uiState.categorie == code,
+                                onClick = { onCategorieChange(code) },
+                                label = {
+                                    Text(
+                                        text = label,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        if (rowItems.size == 1) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
                 }
+                // Cloud / Productivité alone at the bottom spanning full width
+                FilterChip(
+                    selected = uiState.categorie == cloudCategory.first,
+                    onClick = { onCategorieChange(cloudCategory.first) },
+                    label = {
+                        Text(
+                            text = cloudCategory.second,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             // Date Picker for prochainPrelevement
@@ -250,12 +326,14 @@ fun AjoutScreen(
 @Preview(showBackground = true)
 @Composable
 fun AjoutScreenPreview() {
-    MaterialTheme {
+    EssaisAbonnementsTheme {
         Surface {
             AjoutScreen(
                 uiState = AjoutUiState(),
                 onNomChange = {},
                 onPrixChange = {},
+                onDeviseChange = {},
+                estimatedEur = null,
                 onPeriodiciteChange = {},
                 onCategorieChange = {},
                 onEssaiGratuitChange = {},

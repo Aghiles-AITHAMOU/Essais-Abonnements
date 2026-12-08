@@ -1,7 +1,5 @@
 package fr.univparis8.essaisabonnements.notifications
 
-//coroutineWorker
-
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -17,6 +15,9 @@ class RappelWorker(context: Context, params: WorkerParameters) :
                 .observerActifs()
                 .first()
 
+            val prefs = applicationContext.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+            val reminderDelay = prefs.getInt("reminder_delay_days", 1)
+
             val maintenant = System.currentTimeMillis()
             val msParJour = 86_400_000L
 
@@ -26,7 +27,7 @@ class RappelWorker(context: Context, params: WorkerParameters) :
                 val doitAlerter = if (abonnement.estEssaiGratuit) {
                     joursRestants in 0..2
                 } else {
-                    joursRestants in 0..1
+                    joursRestants in 0..reminderDelay
                 }
 
                 if (doitAlerter) {

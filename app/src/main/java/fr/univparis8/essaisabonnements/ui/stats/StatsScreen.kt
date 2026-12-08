@@ -1,7 +1,6 @@
 package fr.univparis8.essaisabonnements.ui.stats
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,7 +18,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -27,6 +25,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.univparis8.essaisabonnements.R
+import fr.univparis8.essaisabonnements.ui.components.EmptyStateView
+import fr.univparis8.essaisabonnements.ui.theme.EssaisAbonnementsTheme
 import fr.univparis8.essaisabonnements.ui.utils.formatPrix
 
 @Composable
@@ -35,16 +35,10 @@ fun StatsScreen(
     modifier: Modifier = Modifier
 ) {
     if (uiState.estVide) {
-        Box(
-            modifier = modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.empty_liste),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        EmptyStateView(
+            message = stringResource(R.string.empty_liste),
+            modifier = modifier
+        )
         return
     }
 
@@ -144,23 +138,10 @@ fun StatsScreen(
     }
 }
 
-@Composable
-fun StatsRoute(
-    viewModel: StatsViewModel,
-    modifier: Modifier = Modifier
-) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    StatsScreen(
-        uiState = uiState,
-        modifier = modifier
-    )
-}
-
 @Preview(showBackground = true)
 @Composable
 fun StatsScreenPreview() {
-    MaterialTheme {
+    EssaisAbonnementsTheme {
         Surface {
             StatsScreen(
                 uiState = StatsUiState(

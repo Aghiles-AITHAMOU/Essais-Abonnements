@@ -19,6 +19,7 @@ object AppViewModelProvider {
         initializer {
             AjoutViewModel(
                 essaisAbonnementsApplication().container.abonnementsRepository,
+                essaisAbonnementsApplication().container.deviseRepository,
                 createSavedStateHandle()
             )
         }

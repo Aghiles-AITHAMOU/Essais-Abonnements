@@ -56,6 +56,15 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
+    // Glance Widget
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
+
+    // Retrofit & Serialization Converter & OkHttp
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
     // WorkManager (rappels en arrière-plan)
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     // Navigation Compose

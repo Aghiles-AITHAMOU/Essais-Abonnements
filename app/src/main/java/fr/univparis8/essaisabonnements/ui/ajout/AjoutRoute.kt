@@ -20,6 +20,8 @@ fun AjoutRoute(
         uiState = uiState,
         onNomChange = viewModel::updateNom,
         onPrixChange = viewModel::updatePrix,
+        onDeviseChange = viewModel::updateDevise,
+        estimatedEur = viewModel.getEstimatedEur(),
         onPeriodiciteChange = viewModel::updatePeriodicite,
         onCategorieChange = viewModel::updateCategorie,
         onEssaiGratuitChange = viewModel::updateEssaiGratuit,
