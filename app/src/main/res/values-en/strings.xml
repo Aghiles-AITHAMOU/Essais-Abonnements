@@ -1,0 +1,70 @@
+<resources>
+    <string name="app_name">Trials &amp; Subscriptions</string>
+    <string name="tab_abonnements">My subscriptions</string>
+    <string name="tab_stats">Statistics</string>
+    <string name="tab_archives">Archives</string>
+
+    <string name="action_ajouter">Add subscription</string>
+    <string name="action_modifier">Edit subscription</string>
+    <string name="action_enregistrer">Save</string>
+    <string name="action_annuler">Cancel</string>
+    <string name="action_archiver">Archive</string>
+    <string name="action_supprimer">Delete</string>
+    <string name="action_resilier">Cancellation link</string>
+    <string name="action_retour">Back</string>
+    <string name="title_modifier">Edit subscription</string>
+    <string name="title_ajouter">Add subscription</string>
+
+    <string name="label_nom">Service name</string>
+    <string name="label_prix">Price (€)</string>
+    <string name="label_devise">Currency</string>
+    <string name="label_estimation_eur">≈ %1$s € converted to EUR</string>
+    <string name="label_periodicite">Periodicity</string>
+    <string name="label_categorie">Category</string>
+    <string name="label_prochain_prelevement">Next billing date</string>
+    <string name="label_essai_gratuit">Free trial period</string>
+    <string name="label_lien_resiliation">Cancellation URL</string>
+    <string name="label_note">Note / Memo</string>
+
+    <string name="periodicite_hebdo">Weekly</string>
+    <string name="periodicite_mensuel">Monthly</string>
+    <string name="periodicite_annuel">Yearly</string>
+
+    <string name="cat_divertissement">Entertainment</string>
+    <string name="cat_sport">Sport</string>
+    <string name="cat_shopping">Shopping</string>
+    <string name="cat_cloud">Cloud / Productivity</string>
+    <string name="cat_autre">Other</string>
+
+    <string name="empty_liste">No subscriptions recorded yet.</string>
+    <string name="empty_archives">No archived subscriptions.</string>
+    <string name="loading">Loading data…</string>
+    <string name="error_generic">An error occurred while loading.</string>
+
+    <string name="stat_total_mensuel">Estimated monthly total</string>
+    <string name="stat_total_annuel">Estimated yearly total</string>
+    <string name="stat_economies">Savings achieved (Archived)</string>
+    <string name="stat_repartition">Breakdown by category</string>
+
+    <string name="badge_essai">FREE TRIAL</string>
+    <string name="alerte_essai_titre">Warning: Trial ending soon!</string>
+    <string name="alerte_essai_desc">One or more free trials expire in less than 2 days.</string>
+
+    <string name="notif_canal_nom">Subscription reminders</string>
+    <string name="notif_canal_desc">Alerts before free trial end or billing</string>
+    <string name="notif_essai_titre">Trial ending soon: %1$s</string>
+    <string name="notif_essai_texte">Your free trial ends in %1$d day(s).</string>
+    <string name="notif_permission_refusee">Notifications disabled: trial end alerts will not be shown.</string>
+
+    <string name="settings_title">Reminder settings</string>
+    <string name="settings_delay_label">Reminder delay before billing:</string>
+    <string name="settings_delay_days">%1$d day(s)</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_content_desc">Settings</string>
+
+    <string name="widget_title">Trials &amp; Subscriptions</string>
+    <string name="widget_total">Monthly total: %1$.2f €</string>
+    <string name="widget_prochain">Next: %1$s (%2$s)</string>
+    <string name="widget_aucun">No active subscription</string>
+</resources>

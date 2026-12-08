@@ -1,5 +1,6 @@
 package fr.univparis8.essaisabonnements.ui.liste
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
@@ -24,7 +25,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,15 +38,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,51 +60,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import fr.univparis8.essaisabonnements.EssaisAbonnementsApplication
 import fr.univparis8.essaisabonnements.R
 import fr.univparis8.essaisabonnements.data.Abonnement
-import fr.univparis8.essaisabonnements.data.AbonnementsRepository
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-
-class ListeViewModelFactory(
-    private val repository: AbonnementsRepository
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(ListeViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return ListeViewModel(repository) as T
-        }
-        throw IllegalArgumentException("Classe ViewModel inconnue : ${modelClass.name}")
-    }
-}
-
-@Composable
-fun ListeRoute(
-    onAjouterClick: () -> Unit,
-    onAbonnementClick: (Long) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-    val app = context.applicationContext as EssaisAbonnementsApplication
-    val viewModel: ListeViewModel = viewModel(
-        factory = ListeViewModelFactory(app.container.abonnementsRepository)
-    )
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    ListeScreen(
-        uiState = uiState,
-        onAjouterClick = onAjouterClick,
-        onModifierAbonnement = onAbonnementClick,
-        onArchiver = { id -> viewModel.archiverAbonnement(id) },
-        modifier = modifier
-    )
-}
+import fr.univparis8.essaisabonnements.ui.components.EmptyStateView
+import fr.univparis8.essaisabonnements.ui.theme.EssaisAbonnementsTheme
+import fr.univparis8.essaisabonnements.ui.utils.formatDate
+import fr.univparis8.essaisabonnements.ui.utils.formatPrix
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,6 +76,14 @@ fun ListeScreen(
     onArchiver: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var showSettingsDialog by remember { mutableStateOf(false) }
+
+    if (showSettingsDialog) {
+        SettingsDialog(
+            onDismiss = { showSettingsDialog = false }
+        )
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -119,6 +94,14 @@ fun ListeScreen(
                         text = stringResource(R.string.tab_abonnements),
                         fontWeight = FontWeight.Bold
                     )
+                },
+                actions = {
+                    IconButton(onClick = { showSettingsDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = stringResource(R.string.settings_content_desc)
+                        )
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
@@ -160,12 +143,7 @@ fun ListeScreen(
                 }
 
                 is ListeUiState.Empty -> {
-                    Text(
-                        text = stringResource(R.string.empty_liste),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(24.dp)
-                    )
+                    EmptyStateView(message = stringResource(R.string.empty_liste))
                 }
 
                 is ListeUiState.Error -> {
@@ -219,6 +197,58 @@ fun ListeScreen(
 }
 
 @Composable
+fun SettingsDialog(
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE) }
+    var selectedDelay by remember { mutableStateOf(prefs.getInt("reminder_delay_days", 1)) }
+    val options = listOf(1, 2, 3, 7)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.settings_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.settings_delay_label))
+                Spacer(modifier = Modifier.height(4.dp))
+                options.forEach { days ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { selectedDelay = days }
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        RadioButton(
+                            selected = selectedDelay == days,
+                            onClick = { selectedDelay = days }
+                        )
+                        Text(stringResource(R.string.settings_delay_days, days))
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    prefs.edit().putInt("reminder_delay_days", selectedDelay).apply()
+                    onDismiss()
+                }
+            ) {
+                Text(stringResource(R.string.settings_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.settings_cancel))
+            }
+        }
+    )
+}
+
+@Composable
 fun SummaryCard(
     totalMensuel: Double,
     totalAnnuel: Double,
@@ -226,8 +256,8 @@ fun SummaryCard(
 ) {
     val violetGradient = Brush.linearGradient(
         colors = listOf(
-            Color(0xFF4C1D95),
-            Color(0xFF6D28D9)
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.secondary
         )
     )
 
@@ -240,13 +270,13 @@ fun SummaryCard(
     ) {
         Column {
             Text(
-                text = stringResource(R.string.stat_total_mensuel).uppercase(Locale.getDefault()),
+                text = stringResource(R.string.stat_total_mensuel).uppercase(),
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White.copy(alpha = 0.8f)
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "${String.format(Locale.getDefault(), "%.2f", totalMensuel)} €",
+                text = "${formatPrix(totalMensuel)} €",
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color.White
@@ -257,7 +287,7 @@ fun SummaryCard(
                 color = Color.Black.copy(alpha = 0.25f)
             ) {
                 Text(
-                    text = "${stringResource(R.string.stat_total_annuel)} : ${String.format(Locale.getDefault(), "%.2f", totalAnnuel)} €",
+                    text = "${stringResource(R.string.stat_total_annuel)} : ${formatPrix(totalAnnuel)} €",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     color = Color.White.copy(alpha = 0.9f),
@@ -316,8 +346,7 @@ fun AbonnementItemCard(
 ) {
     val context = LocalContext.current
     val dateText = remember(abonnement.prochainPrelevement) {
-        SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-            .format(Date(abonnement.prochainPrelevement))
+        formatDate(abonnement.prochainPrelevement)
     }
 
     val libellePeriodicite = when (abonnement.periodicite) {
@@ -357,7 +386,7 @@ fun AbonnementItemCard(
                 )
 
                 Text(
-                    text = "${String.format(Locale.getDefault(), "%.2f", abonnement.prix)} ${abonnement.devise}",
+                    text = "${formatPrix(abonnement.prix)} ${abonnement.devise}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.primary
@@ -455,23 +484,10 @@ private fun String.formatUrl(): String {
     }
 }
 
-private val DarkVioletPreviewColors = darkColorScheme(
-    primary = Color(0xFFC084FC),
-    onPrimary = Color(0xFF2E0758),
-    primaryContainer = Color(0xFF4C1D95),
-    onPrimaryContainer = Color(0xFFF3E8FF),
-    background = Color(0xFF0E0B14),
-    onBackground = Color(0xFFF4EFFA),
-    surface = Color(0xFF0E0B14),
-    onSurface = Color(0xFFF4EFFA),
-    surfaceContainerHigh = Color(0xFF1B1526),
-    onSurfaceVariant = Color(0xFFC9BEDA)
-)
-
 @Preview(showBackground = true)
 @Composable
 fun ListeScreenContentPreview() {
-    MaterialTheme(colorScheme = DarkVioletPreviewColors) {
+    EssaisAbonnementsTheme {
         Surface {
             ListeScreen(
                 uiState = ListeUiState.Content(
@@ -502,7 +518,7 @@ fun ListeScreenContentPreview() {
 @Preview(showBackground = true)
 @Composable
 fun ListeScreenEmptyPreview() {
-    MaterialTheme(colorScheme = DarkVioletPreviewColors) {
+    EssaisAbonnementsTheme {
         Surface {
             ListeScreen(
                 uiState = ListeUiState.Empty,

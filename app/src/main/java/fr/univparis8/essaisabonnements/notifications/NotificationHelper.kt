@@ -45,18 +45,20 @@ object NotificationHelper {
         )
 
         val build = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(context.getString(R.string.notif_essai_titre, abonnement.nom))
-            .setContentText(context.getString(R.string.notif_essai_titre, joursRestants))
+            .setContentText(context.getString(R.string.notif_essai_texte, joursRestants))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
 
-        //test android 13 ou plus
-        val permManifest = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+        val permManifest = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            PackageManager.PERMISSION_GRANTED
+        }
 
-        if ( Build.VERSION.SDK_INT<= Build.VERSION_CODES.TIRAMISU
-            && permManifest != PackageManager.PERMISSION_GRANTED ){
+        if (permManifest != PackageManager.PERMISSION_GRANTED) {
             return
         }
         NotificationManagerCompat.from(context).notify(abonnement.id.toInt(), build.build())

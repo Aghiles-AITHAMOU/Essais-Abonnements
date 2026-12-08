@@ -11,9 +11,14 @@
     <string name="action_archiver">Archiver</string>
     <string name="action_supprimer">Supprimer</string>
     <string name="action_resilier">Lien de résiliation</string>
+    <string name="action_retour">Retour</string>
+    <string name="title_modifier">Modifier l\'abonnement</string>
+    <string name="title_ajouter">Ajouter un abonnement</string>
 
     <string name="label_nom">Nom du service</string>
     <string name="label_prix">Prix (€)</string>
+    <string name="label_devise">Devise</string>
+    <string name="label_estimation_eur">≈ %1$s € convertis en EUR</string>
     <string name="label_periodicite">Périodicité</string>
     <string name="label_categorie">Catégorie</string>
     <string name="label_prochain_prelevement">Prochain prélèvement</string>
@@ -50,4 +55,16 @@
     <string name="notif_essai_titre">Fin d\'essai imminent : %1$s</string>
     <string name="notif_essai_texte">Votre essai gratuit se termine dans %1$d jour(s).</string>
     <string name="notif_permission_refusee">Notifications désactivées : les alertes de fin d\'essai ne s\'afficheront pas.</string>
+
+    <string name="settings_title">Paramètres de rappel</string>
+    <string name="settings_delay_label">Délai de rappel avant prélèvement :</string>
+    <string name="settings_delay_days">%1$d jour(s)</string>
+    <string name="settings_cancel">Annuler</string>
+    <string name="settings_save">Enregistrer</string>
+    <string name="settings_content_desc">Paramètres</string>
+
+    <string name="widget_title">Essais &amp; Abonnements</string>
+    <string name="widget_total">Total mensuel : %1$.2f €</string>
+    <string name="widget_prochain">Prochain : %1$s (%2$s)</string>
+    <string name="widget_aucun">Aucun abonnement actif</string>
 </resources>

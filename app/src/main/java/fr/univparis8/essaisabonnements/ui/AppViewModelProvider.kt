@@ -1,6 +1,7 @@
 package fr.univparis8.essaisabonnements.ui
 
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -16,7 +17,11 @@ object AppViewModelProvider {
             ListeViewModel(essaisAbonnementsApplication().container.abonnementsRepository)
         }
         initializer {
-            AjoutViewModel(essaisAbonnementsApplication().container.abonnementsRepository)
+            AjoutViewModel(
+                essaisAbonnementsApplication().container.abonnementsRepository,
+                essaisAbonnementsApplication().container.deviseRepository,
+                createSavedStateHandle()
+            )
         }
         initializer {
             StatsViewModel(essaisAbonnementsApplication().container.abonnementsRepository)
