@@ -11,13 +11,15 @@ Toutes vos données sont stockées exclusivement sur votre appareil grâce à un
 
 ---
 
-## Fonctionnalités (F1 à F5)
+## Fonctionnalités (F1 à F5 & Avancées)
 
-- **F1 : Gestion complète des abonnements** : Ajout, modification et suppression d'abonnements avec choix du nom, du prix, de la devise (EUR), de la périodicité (hebdomadaire, mensuelle, annuelle) et de la catégorie.
+- **F1 : Gestion complète des abonnements** : Ajout, modification et suppression d'abonnements avec choix du nom, du prix, de la devise (EUR, USD, GBP, CHF, CAD, JPY avec conversion automatique), de la périodicité (hebdomadaire, mensuelle, annuelle) et de la catégorie.
 - **F2 : Synthèse budgétaire & Statistiques** : Calcul en temps réel des charges mensuelles et annuelles, accompagné d'une répartition claire des dépenses par catégorie.
-- **F3 : Alertes de fin d'essai gratuit** : Détection automatique des essais gratuits et notifications push locales (via WorkManager) signalant l'échéance 2 jours avant le prélèvement.
+- **F3 : Alertes de fin d'essai gratuit & Rappels réglables** : Notifications push locales (via WorkManager) avec délai de rappel paramétrable (1, 2, 3 ou 7 jours) et alertes spécifiques pour les essais gratuits.
 - **F4 : Liens de résiliation & Notes libres** : Accès direct en un clic au lien web de résiliation et mémos personnels pour chaque service.
 - **F5 : Archives & Économies réalisées** : Archivage des abonnements résiliés avec calcul automatique des économies annuelles cumulées.
+- **Widget Écran d'accueil (Jetpack Glance)** : Widget 100 % Compose affichant le total mensuel et le prochain renouvellement en temps réel avec mise à jour automatique.
+- **Support Bilingue (Français / Anglais)** : Traduction complète et naturelle de l'interface et des notifications.
 
 ---
 
@@ -30,21 +32,22 @@ fr.univparis8.essaisabonnements/
 │
 ├── data/                  # Sources de données et persistance Room
 │   ├── local/             # Room Database, Daos, Entities
-│   └── remote/            # Modèles distants / interopérabilité
+│   └── remote/            # DeviseRepository (Retrofit + Frankfurter API v2)
 │
 ├── navigation/            # Gestion de la navigation Compose
 │
 ├── notifications/         # WorkManager et gestion des notifications locales
 │
 ├── ui/                    # Couche présentation (Jetpack Compose)
-│   ├── ajout/             # Écran d'ajout / modification
+│   ├── ajout/             # Écran d'ajout / modification (Devises & Catégories)
 │   ├── archives/          # Écran des archives et économies
-│   ├── components/        # Composants partagés (ex. EmptyStateView)
-│   ├── liste/             # Écran principal des abonnements actifs
+│   ├── components/        # Composants partagés (EmptyStateView)
+│   ├── liste/             # Écran principal (Abonnements & Paramètres de rappel)
 │   ├── stats/             # Écran des statistiques et graphiques
 │   ├── theme/             # Design System (Material 3 Dark Violet)
 │   └── utils/             # Utilitaires de formatage (prix, dates)
 │
+├── widget/                # Widget Jetpack Glance (EssaisWidget & Receiver)
 ├── EssaisAbonnementsApplication.kt
 ├── MainActivity.kt
 └── AppContainer.kt
