@@ -13,6 +13,7 @@
   - *"Ajoute le délai de rappel réglable (F3) via SharedPreferences / AlertDialog et le support bilingue Français / Anglais."*
   - *"Convertis le widget vers Jetpack Glance (100% Compose) et ajoute la conversion des devises courantes (EUR, USD, GBP, CHF, CAD, JPY) avec Retrofit et cache hors-ligne."*
   - *"Corrige le bug d'affichage du sélecteur de catégories dans AjoutScreen pour le libellé 'Cloud / Productivité' en le plaçant en dernier et en organisant l'affichage par paires avec maxLines = 1, softWrap = false."*
+  - *"Crée et configure une icône d'application Android moderne (Adaptive Icon) cohérente avec le thème Dark Violet."*
 
 ### Code Accepté, Modifié et Rejeté
 - **Accepté** : Structure de base des entités Room, DAO, Repositories, ViewModels et StateFlow, squelettes des écrans Jetpack Compose.
@@ -27,6 +28,7 @@
   - Migration complète du widget vers Jetpack Glance (`EssaisWidget`, `EssaisWidgetReceiver`, mise à jour automatique via `RoomAbonnementsRepository`).
   - Implémentation de `DeviseRepository` avec Retrofit (API Frankfurter v2) et cache SharedPreferences avec taux de secours hors-ligne pour la conversion des devises (EUR, USD, GBP, CHF, CAD, JPY) dans le formulaire d'ajout/modification.
   - Refonte du sélecteur de catégories dans `AjoutScreen` : placement de "Cloud / Productivité" en dernière position sur toute la largeur (`Modifier.fillMaxWidth()`) et affichage des catégories courtes par paires avec `maxLines = 1`, `softWrap = false`.
+  - Création des Vector Drawables de l'Adaptive Icon (`ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`) et configuration dans `mipmap-anydpi-v26/` (`ic_launcher.xml` et `ic_launcher_round.xml`).
 - **Rejeté** : Utilisation d'opérateurs `!!` ou de couleurs en dur suggérés initialement dans des exemples de code génériques, systématiquement remplacés par des appels sécurisés (`?.`, `?:`) et `MaterialTheme.colorScheme`.
 
 ---
